@@ -97,10 +97,17 @@ make run
 В папке `artifacts/` будут сохранены:
 
 - `model_scores.csv` — таблица с CV-метриками по моделям
+- `model_scores.md` — та же таблица в Markdown-формате
 - `run_summary.json` — краткая сводка запуска
 - `nn_history.json` — история обучения нейросети
 - `models/` — сериализованные модели
 - `submissions/` — submission-файлы по отдельным моделям и ансамблю
+
+## Таблица моделей и метрик
+
+Ниже показана структура таблицы с результатами по моделям. После запуска значения будут записаны в `artifacts/model_scores.csv` и `artifacts/model_scores.md`.
+
+[artifacts/model_scores.md](artifacts/model_scores.md)
 
 ## Основные выводы по EDA
 

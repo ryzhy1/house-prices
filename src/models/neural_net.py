@@ -81,6 +81,26 @@ class NeuralNetTrainingResult:
     history: dict[str, list[list[float]]]
 
 
+def _log_nn_epoch_progress(
+    epoch: int,
+    total_epochs: int,
+    fold_idx: int,
+    n_folds: int,
+    last_reported_percent: int,
+    train_loss: float,
+    val_loss: float,
+) -> int:
+    """Печатает прогресс обучения нейросети каждые 10% и в конце."""
+    percent = min(100, int((epoch + 1) * 100 / total_epochs))
+    if percent >= last_reported_percent + 10 or epoch == total_epochs - 1:
+        print(
+            f"    NN fold {fold_idx}/{n_folds}: {percent}% ({epoch + 1}/{total_epochs})",
+            f"- train_loss={train_loss:.4f}, val_loss={val_loss:.4f}",
+        )
+        return percent
+    return last_reported_percent
+
+
 def train_neural_network_cv(
     train_features: pd.DataFrame,
     target_log: pd.Series,
@@ -101,7 +121,8 @@ def train_neural_network_cv(
     lr_history = []
     test_predictions = []
 
-    for _, (train_idx, val_idx) in enumerate(kf.split(train_features, target_log), start=1):
+    for fold_idx, (train_idx, val_idx) in enumerate(kf.split(train_features, target_log), start=1):
+        print(f"Запуск обучения нейросети: фолд {fold_idx}/{n_splits}")
         model = HousePricesNN(
             input_dim=train_features.shape[1],
             hidden_dim_1=nn_config["hidden_dim_1"],
@@ -153,6 +174,7 @@ def train_neural_network_cv(
         best_loss = float("inf")
         epochs_without_improvement = 0
         best_state = None
+        last_reported_percent = 0
 
         for _epoch in range(nn_config["epochs"]):
             model.train()
@@ -189,6 +211,15 @@ def train_neural_network_cv(
             fold_train_losses.append(avg_train_loss)
             fold_val_losses.append(avg_val_loss)
             fold_lr.append(optimizer.param_groups[0]["lr"])
+            last_reported_percent = _log_nn_epoch_progress(
+                _epoch,
+                nn_config["epochs"],
+                fold_idx,
+                n_splits,
+                last_reported_percent,
+                avg_train_loss,
+                avg_val_loss,
+            )
 
             if avg_val_loss < best_loss:
                 best_loss = avg_val_loss
@@ -205,6 +236,7 @@ def train_neural_network_cv(
 
         model.load_state_dict(best_state)
         fold_val_scores.append(best_loss)
+        print(f"Фолд {fold_idx}/{n_splits} завершён: лучший val_loss={best_loss:.4f}, epochs={len(fold_train_losses)}")
         train_history.append(fold_train_losses)
         val_history.append(fold_val_losses)
         lr_history.append(fold_lr)

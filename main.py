@@ -4,9 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from src.config import load_config
+from src.utils.config import load_config
 from src.pipeline import run_pipeline
-from src.utils.repro import seed_everything
+from src.utils.seed import seed_everything
 
 
 def parse_args() -> argparse.Namespace:
