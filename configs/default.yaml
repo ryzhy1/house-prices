@@ -1,0 +1,84 @@
+project_name: house_prices_ml
+random_state: 42
+n_folds: 5
+target_column: SalePrice
+id_column: Id
+
+paths:
+  train_csv: data/raw/train.csv
+  test_csv: data/raw/test.csv
+  artifacts_dir: artifacts
+  models_dir: artifacts/models
+  submissions_dir: artifacts/submissions
+
+training:
+  run_baselines: true
+  run_boostings: true
+  run_stacking: true
+  run_neural_net: true
+  create_submission: true
+  save_oof_predictions: false
+
+ensemble:
+  final_submission_name: submission_ensemble.csv
+  weights:
+    stacking: 0.60
+    xgb: 0.10
+    lgb: 0.10
+    nn: 0.20
+
+models:
+  lasso:
+    alpha: 0.0005
+  elastic_net:
+    alpha: 0.0005
+    l1_ratio: 0.9
+  kernel_ridge:
+    alpha: 0.6
+    kernel: polynomial
+    degree: 2
+    coef0: 2.5
+  gradient_boosting:
+    n_estimators: 3000
+    learning_rate: 0.05
+    max_depth: 4
+    max_features: sqrt
+    min_samples_leaf: 15
+    min_samples_split: 10
+    loss: huber
+  xgboost:
+    colsample_bytree: 0.4603
+    gamma: 0.0468
+    learning_rate: 0.05
+    max_depth: 3
+    min_child_weight: 1.7817
+    n_estimators: 2200
+    reg_alpha: 0.4640
+    reg_lambda: 0.8571
+    subsample: 0.5213
+    verbosity: 0
+    nthread: -1
+  lightgbm:
+    objective: regression
+    num_leaves: 5
+    learning_rate: 0.05
+    n_estimators: 720
+    max_bin: 55
+    bagging_fraction: 0.8
+    bagging_freq: 5
+    feature_fraction: 0.2319
+    feature_fraction_seed: 9
+    bagging_seed: 9
+    min_data_in_leaf: 6
+    min_sum_hessian_in_leaf: 11
+  neural_net:
+    epochs: 60
+    batch_size: 64
+    learning_rate: 0.001
+    weight_decay: 0.00001
+    scheduler_patience: 5
+    early_stopping_rounds: 20
+    hidden_dim_1: 256
+    hidden_dim_2: 128
+    dropout_1: 0.3
+    dropout_2: 0.2
